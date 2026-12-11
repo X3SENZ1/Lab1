@@ -1,0 +1,13 @@
+\set ON_ERROR_STOP on
+
+BEGIN;
+CREATE TEMP TABLE csv_post_offices
+    (LIKE post_offices INCLUDING CONSTRAINTS) ON COMMIT DROP;
+
+\copy csv_post_offices FROM 'post_offices_extended (1).csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+
+INSERT INTO post_offices (address, city, district, postal_code, phone)
+SELECT address, city, district, postal_code, phone
+FROM csv_post_offices
+ORDER BY office_id;
+COMMIT;
